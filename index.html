@@ -289,7 +289,7 @@ Svar alltid på norsk. Vær pedagogisk, varm og oppmuntrende. Gi konkrete råd. 
       const [selectedRole, setSelectedRole] = useState(null);
       const [apiKey, setApiKey] = useState(() => localStorage.getItem("anthropic_api_key") || "");
       const [apiKeyInput, setApiKeyInput] = useState("");
-      const [showApiSetup, setShowApiSetup] = useState(false);
+      const [showApiSetup, setShowApiSetup] = useState(() => !localStorage.getItem("anthropic_api_key"));
       const messagesEndRef = useRef(null);
  
       useEffect(() => { messagesEndRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages]);
@@ -377,49 +377,55 @@ Svar alltid på norsk. Vær pedagogisk, varm og oppmuntrende. Gi konkrete råd. 
       return (
         <div style={{ fontFamily: "Georgia, serif", background: "#F7F4EF", minHeight: "100vh", color: "#1C1C1C" }}>
  
-          {/* API Key Modal */}
+          {/* Full-page API key setup */}
           {showApiSetup && (
-            <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
-              <div style={{ background: "white", borderRadius: 16, padding: 32, maxWidth: 480, width: "100%", boxShadow: "0 20px 60px rgba(0,0,0,0.3)" }}>
-                <div style={{ fontSize: 32, marginBottom: 12 }}>🔑</div>
-                <div style={{ fontSize: 20, fontWeight: "bold", color: "#1C3A2E", marginBottom: 8 }}>Koble til AI-veileder</div>
-                <p style={{ fontSize: 14, color: "#555", lineHeight: 1.7, marginBottom: 20 }}>
-                  For å bruke chat-veilederen trenger du en Anthropic API-nøkkel. Nøkkelen lagres kun i din nettleser og sendes aldri til andre.
-                </p>
-                <div style={{ background: "#F0F7F2", borderRadius: 10, padding: 14, marginBottom: 20, fontSize: 13, color: "#2D6A4F", lineHeight: 1.6 }}>
-                  <strong>Slik får du en nøkkel:</strong><br/>
-                  1. Gå til <strong>console.anthropic.com</strong><br/>
-                  2. Logg inn / opprett konto<br/>
-                  3. Gå til <strong>API Keys</strong> og klikk <strong>Create Key</strong><br/>
-                  4. Kopier nøkkelen og lim inn nedenfor
+            <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: 16, background: "#F7F4EF" }}>
+              <div style={{ background: "white", borderRadius: 20, padding: 40, maxWidth: 500, width: "100%", boxShadow: "0 8px 40px rgba(0,0,0,0.12)" }}>
+                <div style={{ textAlign: "center", marginBottom: 28 }}>
+                  <div style={{ fontSize: 56, marginBottom: 12 }}>🎓</div>
+                  <div style={{ fontSize: 24, fontWeight: "bold", color: "#1C3A2E", marginBottom: 8 }}>Grupperoller – Interaktiv Veileder</div>
+                  <div style={{ fontSize: 14, color: "#888" }}>Basert på Belbin (1987) · Sylte (2021)</div>
                 </div>
+ 
+                <div style={{ background: "#F0F7F2", borderRadius: 12, padding: 20, marginBottom: 24 }}>
+                  <div style={{ fontSize: 15, fontWeight: "bold", color: "#1C3A2E", marginBottom: 12 }}>🔑 Koble til AI-veileder</div>
+                  <p style={{ fontSize: 13, color: "#444", lineHeight: 1.7, marginBottom: 16 }}>
+                    Chat-veilederen bruker Anthropic sitt AI. Du trenger en gratis API-nøkkel som lagres kun i din nettleser.
+                  </p>
+                  <div style={{ fontSize: 13, color: "#2D6A4F", lineHeight: 1.8 }}>
+                    <strong>Slik får du nøkkelen (2 min):</strong><br/>
+                    1. Gå til <a href="https://console.anthropic.com" target="_blank" style={{ color: "#1B4F72", fontWeight: "bold" }}>console.anthropic.com</a><br/>
+                    2. Opprett konto / logg inn<br/>
+                    3. Klikk <strong>API Keys</strong> → <strong>Create Key</strong><br/>
+                    4. Kopier nøkkelen og lim inn nedenfor
+                  </div>
+                </div>
+ 
                 <input
                   value={apiKeyInput}
                   onChange={e => setApiKeyInput(e.target.value)}
-                  placeholder="sk-ant-api03-..."
+                  onKeyDown={e => e.key === "Enter" && saveApiKey()}
+                  placeholder="Lim inn nøkkel her: sk-ant-..."
                   type="password"
-                  style={{ width: "100%", padding: "12px 16px", borderRadius: 10, border: "1px solid #C8E6C9", fontSize: 14, marginBottom: 12, fontFamily: "monospace", outline: "none" }}
+                  style={{ width: "100%", padding: "14px 16px", borderRadius: 10, border: "2px solid #C8E6C9", fontSize: 14, marginBottom: 12, fontFamily: "monospace", outline: "none" }}
                 />
-                <div style={{ display: "flex", gap: 10 }}>
-                  <button onClick={saveApiKey}
-                    style={{ flex: 1, padding: 12, background: "#1C3A2E", color: "white", border: "none", borderRadius: 10, fontSize: 14, fontWeight: "bold", cursor: "pointer" }}>
-                    Lagre og koble til
-                  </button>
-                  <button onClick={() => setShowApiSetup(false)}
-                    style={{ padding: "12px 16px", background: "#F5F5F5", color: "#666", border: "none", borderRadius: 10, fontSize: 14, cursor: "pointer" }}>
-                    Avbryt
-                  </button>
-                </div>
+                <button onClick={saveApiKey}
+                  style={{ width: "100%", padding: 14, background: "#1C3A2E", color: "white", border: "none", borderRadius: 10, fontSize: 15, fontWeight: "bold", cursor: "pointer", marginBottom: 10 }}>
+                  Start veilederen →
+                </button>
                 {apiKey && (
-                  <button onClick={() => { localStorage.removeItem("anthropic_api_key"); setApiKey(""); setShowApiSetup(false); }}
-                    style={{ width: "100%", marginTop: 10, padding: 10, background: "transparent", color: "#c00", border: "1px solid #fcc", borderRadius: 10, fontSize: 13, cursor: "pointer" }}>
-                    Fjern lagret nøkkel
+                  <button onClick={() => setShowApiSetup(false)}
+                    style={{ width: "100%", padding: 12, background: "transparent", color: "#666", border: "1px solid #ddd", borderRadius: 10, fontSize: 13, cursor: "pointer" }}>
+                    Tilbake (nøkkel allerede lagret)
                   </button>
                 )}
               </div>
             </div>
           )}
  
+          {/* Main app – only shown when API key is set */}
+          {!showApiSetup && (
+          <div>
           {/* Header */}
           <div style={{ background: "#1C3A2E", padding: "16px 24px", display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
             <div style={{ width: 44, height: 44, background: "#4A9E6F", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, flexShrink: 0 }}>🎓</div>
@@ -437,10 +443,9 @@ Svar alltid på norsk. Vær pedagogisk, varm og oppmuntrende. Gi konkrete råd. 
                   {tab.label}
                 </button>
               ))}
-              <button onClick={() => setShowApiSetup(true)} title="API-innstillinger"
-                style={{ padding: "7px 10px", borderRadius: 20, border: "none", cursor: "pointer",
-                  background: apiKey ? "#4A9E6F" : "#c0392b", color: "white", fontSize: 14, marginLeft: 4 }}>
-                {apiKey ? "⚙️" : "🔑"}
+              <button onClick={() => setShowApiSetup(true)} title="Endre API-nøkkel"
+                style={{ padding: "7px 12px", borderRadius: 20, border: "1px solid #4A9E6F", cursor: "pointer", background: "transparent", color: "#A5D6A7", fontSize: 11 }}>
+                🔑 Nøkkel
               </button>
             </div>
           </div>
@@ -450,18 +455,6 @@ Svar alltid på norsk. Vær pedagogisk, varm og oppmuntrende. Gi konkrete råd. 
             {/* CHAT TAB */}
             {activeTab === "chat" && (
               <div style={{ background: "white", borderRadius: 16, boxShadow: "0 2px 20px rgba(0,0,0,0.08)", overflow: "hidden" }}>
-                {!apiKey && (
-                  <div style={{ background: "#FFF3CD", borderBottom: "1px solid #FFE082", padding: "12px 20px", display: "flex", alignItems: "center", gap: 12 }}>
-                    <span style={{ fontSize: 20 }}>🔑</span>
-                    <div style={{ flex: 1, fontSize: 13, color: "#7B5800" }}>
-                      Chat-veilederen krever en API-nøkkel for å fungere.
-                    </div>
-                    <button onClick={() => setShowApiSetup(true)}
-                      style={{ padding: "6px 14px", background: "#1C3A2E", color: "white", border: "none", borderRadius: 20, fontSize: 12, cursor: "pointer", fontWeight: "bold", whiteSpace: "nowrap" }}>
-                      Legg til nøkkel
-                    </button>
-                  </div>
-                )}
                 <div style={{ height: 440, overflowY: "auto", padding: "24px 24px 16px" }}>
                   {messages.map((msg, i) => (
                     <div key={i} style={{ marginBottom: 16, display: "flex", justifyContent: msg.role === "user" ? "flex-end" : "flex-start" }}>
@@ -670,6 +663,7 @@ Svar alltid på norsk. Vær pedagogisk, varm og oppmuntrende. Gi konkrete råd. 
             )}
  
           </div>
+          )} {/* end !showApiSetup */}
         </div>
       );
     }
@@ -678,6 +672,3 @@ Svar alltid på norsk. Vær pedagogisk, varm og oppmuntrende. Gi konkrete råd. 
   </script>
 </body>
 </html>
- 
- 
- 
